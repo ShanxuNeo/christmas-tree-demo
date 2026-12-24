@@ -145,8 +145,126 @@
         body.delivery-mode #video-manager {
             display: none !important;
         }
-        body:not(.delivery-mode) #replay-cover-btn {
+        body:not(.delivery-mode) #replay-cover-btn,
+        body:not(.delivery-mode) #guide-btn,
+        body:not(.delivery-mode) #delivery-dock {
             display: none !important;
+        }
+        body.delivery-mode #gesture-hint {
+            display: none !important;
+        }
+
+        /* ================= 交付模式：黑金悬浮快捷胶囊栏 ================= */
+        #delivery-dock {
+            position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
+            z-index: 45; display: flex; align-items: center; gap: 6px;
+            padding: 6px 8px; border-radius: 999px;
+            background: rgba(14, 13, 12, 0.78);
+            border: 1px solid rgba(212, 175, 55, 0.36);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 190, 0.14);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            max-width: calc(100vw - 24px); box-sizing: border-box;
+            white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+            pointer-events: auto;
+        }
+        #delivery-dock::-webkit-scrollbar { display: none; }
+        .dock-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            height: 36px; padding: 0 13px; border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.24);
+            background: rgba(255, 255, 255, 0.04); color: #f6e3a8;
+            font-size: 12.5px; font-weight: 600; cursor: pointer;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            transition: all 0.2s ease; flex-shrink: 0; user-select: none;
+        }
+        .dock-btn:hover { background: rgba(212, 175, 55, 0.18); border-color: rgba(255, 232, 155, 0.65); color: #fff; }
+        .dock-btn:active { transform: scale(0.95); }
+        .dock-btn.is-active {
+            background: rgba(212, 175, 55, 0.24); border-color: rgba(255, 224, 130, 0.85); color: #fff6d2;
+        }
+        .dock-btn-voice {
+            border-color: rgba(52, 211, 153, 0.55); color: #86efac;
+            background: rgba(16, 185, 129, 0.12);
+        }
+        .dock-btn-voice:hover {
+            background: rgba(16, 185, 129, 0.24); border-color: #6ee7b7; color: #ecfdf5;
+        }
+        .dock-btn-voice.is-playing {
+            box-shadow: 0 0 16px rgba(52, 211, 153, 0.45);
+            background: rgba(16, 185, 129, 0.30); border-color: #a7f3d0; color: #fff;
+        }
+        .dock-btn-icon {
+            width: 36px; padding: 0; font-size: 13px; font-weight: 700;
+        }
+
+        /* ================= 轻量「1 秒看懂」玩法卡 ================= */
+        #guide-modal {
+            position: fixed; inset: 0; z-index: 80;
+            display: flex; align-items: flex-end; justify-content: center;
+            padding: 20px 18px 92px; box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.32);
+            opacity: 1; visibility: visible;
+            transition: opacity 0.32s ease, visibility 0.32s ease;
+            pointer-events: auto;
+        }
+        #guide-modal.hidden-guide {
+            opacity: 0; visibility: hidden; pointer-events: none;
+        }
+        .guide-card {
+            width: 100%; max-width: 360px; box-sizing: border-box;
+            padding: 20px 20px 16px; border-radius: 18px;
+            background: linear-gradient(160deg, rgba(26, 23, 18, 0.94) 0%, rgba(12, 11, 10, 0.96) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.50);
+            box-shadow: 0 22px 60px rgba(0,0,0,0.78), inset 0 1px 0 rgba(255,240,190,0.18);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            transform: translateY(0); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #guide-modal.hidden-guide .guide-card { transform: translateY(18px); }
+        .guide-head {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 12px; padding-bottom: 8px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+        }
+        .guide-title {
+            font-size: 14px; font-weight: 700; color: #fceea7; letter-spacing: 1.5px;
+        }
+        .guide-close-x {
+            width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.05); color: #e2d1a1; cursor: pointer; font-size: 15px;
+            display: flex; align-items: center; justify-content: center; line-height: 1;
+        }
+        .guide-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+        .guide-row {
+            display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #e9dec2; line-height: 1.45;
+        }
+        .guide-ico {
+            width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 14px;
+            background: rgba(212, 175, 55, 0.14); border: 1px solid rgba(212, 175, 55, 0.32);
+        }
+        .guide-ico.is-green {
+            background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.45);
+        }
+        .guide-row b { color: #fff1bc; font-weight: 700; }
+        .guide-ok-btn {
+            width: 100%; height: 38px; border-radius: 999px; border: 1px solid rgba(255,226,138,0.72);
+            background: linear-gradient(135deg, #f3d27a 0%, #d4a438 100%);
+            color: #1c1304; font-size: 13px; font-weight: 700; letter-spacing: 2px;
+            cursor: pointer; font-family: inherit;
+        }
+        .guide-ok-btn:active { transform: scale(0.97); }
+        .gift-preview-pills {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            flex-wrap: wrap; margin: -12px 0 22px; font-size: 11px;
+            color: rgba(238, 212, 140, 0.85); letter-spacing: 0.4px;
+        }
+        .gift-preview-pills .pill-sep { opacity: 0.45; }
+        .gift-preview-pills .pill-green { color: #86efac; }
+        @media (max-width: 760px), (hover: none) and (pointer: coarse) {
+            #delivery-dock { bottom: calc(24px + env(safe-area-inset-bottom)); padding: 5px 6px; gap: 5px; }
+            .dock-btn { height: 38px; padding: 0 11px; font-size: 12px; }
+            .dock-btn-icon { width: 38px; }
+            #guide-modal { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
         }
 
         /* ================= 黑金拆封贺卡开场页 ================= */
@@ -354,6 +472,7 @@
     <div id="ui-layer">
         <div id="top-right-controls">
             <button class="elegant-btn glass-panel" id="replay-cover-btn" onclick="openGiftCover()">🎁 重看贺卡</button>
+            <button class="elegant-btn glass-panel" id="guide-btn" onclick="openGuideModal()">❓ 玩法</button>
             <button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()">⛶ 全屏显示</button>
             <button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()">👁 隐藏界面</button>
         </div>
@@ -472,8 +591,51 @@
             <div class="gift-to" id="cover-recipient">FOR · 亲爱的你</div>
             <h2 class="gift-title" id="cover-title">有一份圣诞礼物待拆封</h2>
             <p class="gift-subtitle" id="cover-subtitle">点击下方蜡封 · 开启你的专属 3D 圣诞树</p>
+            <div class="gift-preview-pills">
+                <span>✨ 聚散星云</span>
+                <span class="pill-sep">·</span>
+                <span>🖼 照片视频</span>
+                <span class="pill-sep" id="cover-voice-sep">·</span>
+                <span class="pill-green" id="cover-voice-pill">🔔 绿铃铛语音</span>
+            </div>
             <button type="button" class="gift-open-btn" id="cover-open-btn" onclick="unboxGiftCover()">拆开礼物</button>
             <div class="gift-foot-tip">建议开启声音 · 获得最佳沉浸体验</div>
+        </div>
+    </div>
+
+    <div id="delivery-dock" aria-label="快捷互动操作栏">
+        <button type="button" class="dock-btn" id="dock-toggle-mode" onclick="toggleTreeScatter()">✨ 散开星云</button>
+        <button type="button" class="dock-btn" id="dock-media" onclick="triggerPhotoGrab()">🖼 看照片</button>
+        <button type="button" class="dock-btn dock-btn-voice hidden" id="dock-voice" onclick="toggleVoicePlay()">🔔 听语音</button>
+        <button type="button" class="dock-btn dock-btn-icon hidden" id="dock-music" onclick="toggleMusicPlay()" title="播放/暂停背景音乐">🔊</button>
+        <button type="button" class="dock-btn dock-btn-icon" id="dock-help" onclick="openGuideModal()" title="查看玩法说明">?</button>
+    </div>
+
+    <div id="guide-modal" class="hidden-guide" onclick="if (event.target === this) closeGuideModal()" aria-label="玩法指南">
+        <div class="guide-card">
+            <div class="guide-head">
+                <span class="guide-title">🎄 专属圣诞树 · 玩法小卡片</span>
+                <button type="button" class="guide-close-x" onclick="closeGuideModal()" aria-label="关闭">×</button>
+            </div>
+            <div class="guide-list">
+                <div class="guide-row">
+                    <span class="guide-ico">👆</span>
+                    <span><b>拖动 / 滚轮捏合</b>：旋转圣诞树、拉近拉远视角</span>
+                </div>
+                <div class="guide-row">
+                    <span class="guide-ico">✨</span>
+                    <span><b>双击空白处</b>（或点「散开星云」）：切换星云散开</span>
+                </div>
+                <div class="guide-row">
+                    <span class="guide-ico">🖼</span>
+                    <span><b>轻点照片/视频</b>（或点「看照片」）：原色居中放大</span>
+                </div>
+                <div class="guide-row" id="guide-voice-row">
+                    <span class="guide-ico is-green">🔔</span>
+                    <span><b>双击树内绿铃铛</b>（或点「听语音」）：播放语音祝福</span>
+                </div>
+            </div>
+            <button type="button" class="guide-ok-btn" onclick="closeGuideModal()">我知道了</button>
         </div>
     </div>
 
@@ -694,6 +856,12 @@
             if (btn) btn.textContent = playing ? "⏸ 暂停" : "▶ 播放";
             const mbLabel = document.getElementById('mb-music-label');
             if (mbLabel) mbLabel.textContent = playing ? "暂停" : "音乐";
+            const dm = document.getElementById('dock-music');
+            if (dm) {
+                dm.classList.toggle('hidden', !currentMusicUrl);
+                dm.textContent = playing ? "🔊" : "🔇";
+                dm.title = playing ? "暂停背景音乐" : "播放背景音乐";
+            }
         }
 
         bgmAudio.addEventListener('play', () => {
@@ -801,6 +969,18 @@
 
         function updateVoiceBtnUI(playing) {
             isVoicePlaying = playing;
+            const dv = document.getElementById('dock-voice');
+            if (dv) {
+                dv.classList.toggle('hidden', !currentVoiceUrl);
+                dv.classList.toggle('is-playing', playing);
+                dv.textContent = playing ? '⏸ 停语音' : '🔔 听语音';
+            }
+            const gRow = document.getElementById('guide-voice-row');
+            if (gRow) gRow.style.display = currentVoiceUrl ? 'flex' : 'none';
+            const cPill = document.getElementById('cover-voice-pill');
+            const cSep = document.getElementById('cover-voice-sep');
+            if (cPill) cPill.style.display = currentVoiceUrl ? '' : 'none';
+            if (cSep) cSep.style.display = currentVoiceUrl ? '' : 'none';
         }
 
         voiceAudio.addEventListener('play', () => {
@@ -942,6 +1122,16 @@
             cover.classList.remove('cover-hidden', 'cover-opening');
         };
 
+        let guideShownOnce = false;
+        window.openGuideModal = () => {
+            const gm = document.getElementById('guide-modal');
+            if (gm) gm.classList.remove('hidden-guide');
+        };
+        window.closeGuideModal = () => {
+            const gm = document.getElementById('guide-modal');
+            if (gm) gm.classList.add('hidden-guide');
+        };
+
         window.unboxGiftCover = () => {
             const cover = document.getElementById('gift-cover');
             if (cover && !cover.classList.contains('cover-opening')) {
@@ -961,8 +1151,12 @@
                     rec.videoEl.play().catch(() => {});
                 }
             });
-            if (currentVoiceUrl) {
-                setTimeout(() => showToast('🎄 双击树内绿色铃铛，收听专属语音祝福', 3400), 900);
+            // 仅在交付模式下，首次拆封后轻柔弹出一次「1 秒看懂」玩法卡
+            if (document.body.classList.contains('delivery-mode') && !guideShownOnce) {
+                guideShownOnce = true;
+                setTimeout(() => {
+                    window.openGuideModal();
+                }, 850);
             }
         };
 
@@ -1028,12 +1222,20 @@
                 const vc = await loadVoiceFromDB();
                 if (vc && (vc.url || vc.data)) {
                     loadVoice(vc.url || vc.data, vc.name);
+                } else {
+                    updateVoiceBtnUI(false);
                 }
             } catch (e) { console.warn(e); }
 
             initDraggableTitle();
             if (IS_MOBILE) setUIVisible(false);
             setMode('TREE');
+            updatePlayBtnUI(!bgmAudio.paused);
+            // 若交付版关闭了拆封贺卡封面，加载完直接弹出一次玩法提示卡
+            if (EXPORTED_DATA && (!EXPORTED_DATA.card || EXPORTED_DATA.card.enabled === false) && !guideShownOnce) {
+                guideShownOnce = true;
+                setTimeout(() => window.openGuideModal(), 650);
+            }
         }
 
         function setUIVisible(visible) {
@@ -1132,6 +1334,19 @@
                 : ' · 双击切换聚合/散开 · 点照片/视频放大 · 空格聚合 / Z散开 / X抓图';
             const text = '状态: ' + modeName + tip;
             if (hint.innerText !== text) hint.innerText = text;
+            const dMode = document.getElementById('dock-toggle-mode');
+            if (dMode) {
+                const isTree = (STATE.mode === 'TREE') || (STATE.mode === 'FOCUS' && STATE.prevMode === 'TREE');
+                dMode.textContent = isTree ? '✨ 散开星云' : '🎄 聚成圣诞树';
+                dMode.classList.toggle('is-active', !isTree);
+            }
+            const dMedia = document.getElementById('dock-media');
+            if (dMedia) {
+                const hasMedia = particleSystem.some(p => p.type === 'PHOTO' || p.type === 'VIDEO');
+                dMedia.classList.toggle('hidden', !hasMedia);
+                dMedia.textContent = STATE.mode === 'FOCUS' ? '⏭ 下一张' : '🖼 看照片';
+                dMedia.classList.toggle('is-active', STATE.mode === 'FOCUS');
+            }
         }
 
         window.setMode = function (mode) {
@@ -1340,7 +1555,11 @@
                 if (code === 'Space') { e.preventDefault(); setMode('TREE'); }
                 if (k === 'z') setMode('SCATTER');
                 if (k === 'x') triggerPhotoGrab();
-                if (code === 'Escape') exitFocus();
+                if (code === 'Escape') {
+                    const gm = document.getElementById('guide-modal');
+                    if (gm && !gm.classList.contains('hidden-guide')) closeGuideModal();
+                    else exitFocus();
+                }
 
                 if (code === 'ArrowUp') manualRotateState.x = -1;
                 if (code === 'ArrowDown') manualRotateState.x = 1;

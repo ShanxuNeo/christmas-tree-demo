@@ -832,7 +832,7 @@
         window.IS_MOBILE = IS_MOBILE;
 
         const DB_NAME = "GrandTreeDB_v17_Clean";
-        const EXPORTED_DATA = {"text": {"fontKey": "style1", "line1": "Merry", "line2": "Christmas", "size": 123, "color": "#fceea7"}, "photos": [{"id": "17980813566360.5724573420445309", "url": "p1_photo_1.jpg"}, {"id": "17980831244230.10171671517846181", "url": "p1_photo_2.jpg"}, {"id": "17980831244260.6139729648293945", "url": "p1_photo_3.jpg"}, {"id": "17980831244280.04187866452197486", "url": "p1_photo_4.jpg"}, {"id": "17980831244300.9836461994582282", "url": "p1_photo_5.jpg"}, {"id": "17980833059360.5486097982035552", "url": "p1_photo_6.jpg"}, {"id": "17980833692550.5522250819694642", "url": "p1_photo_7.jpg"}], "videos": [{"id": "vid_1798083163430_m6azd", "url": "p1_video_1.mp4", "name": "ScreenRecording_12-24-2026 12.mov", "duration": 7.211701, "rawDuration": 7.211701, "trimmed": false, "width": 1206, "height": 1576, "poster": ""}, {"id": "vid_1798084114003_cz0xx", "url": "p1_video_2.mp4", "name": "ScreenRecording_12-24-2026 11-45-37_1.mov", "duration": 13.401701, "rawDuration": 13.401701, "trimmed": false, "width": 1206, "height": 1176, "poster": ""}, {"id": "vid_1798084114040_zmfos", "url": "p1_video_3.mp4", "name": "ScreenRecording_12-24-2026 11-46-10_1.mov", "duration": 7.651667, "rawDuration": 7.651667, "trimmed": false, "width": 1206, "height": 896, "poster": ""}], "music": {"url": "p1_bgm.mp4", "name": "o8y5IniJlumA7DrIgQBBMmh2sN1QMA0WBBiZf3.mp4"}, "voice": {"url": "p1_voice.m4a", "name": "7451639345225796361_纯人声.m4a"}, "card": {"enabled": true, "recipient": "亲爱的你", "title": "有一份圣诞礼物待拆封", "subtitle": "点击下方蜡封 · 开启你的专属 3D 圣诞树", "btnText": "拆开礼物"}};
+        const EXPORTED_DATA = {"text": {"fontKey": "style1", "line1": "Merry", "line2": "Christmas", "size": 123, "color": "#fceea7"}, "photos": [{"id": "17980813566360.5724573420445309", "url": "p1_photo_1.jpg"}, {"id": "17980831244230.10171671517846181", "url": "p1_photo_2.jpg"}, {"id": "17980831244260.6139729648293945", "url": "p1_photo_3.jpg"}, {"id": "17980831244280.04187866452197486", "url": "p1_photo_4.jpg"}, {"id": "17980831244300.9836461994582282", "url": "p1_photo_5.jpg"}, {"id": "17980833059360.5486097982035552", "url": "p1_photo_6.jpg"}, {"id": "17980833692550.5522250819694642", "url": "p1_photo_7.jpg"}], "videos": [{"id": "vid_1798083163430_m6azd", "url": "p1_video_1.mp4", "name": "ScreenRecording_12-24-2026 12.mov", "duration": 7.211701, "rawDuration": 7.211701, "trimmed": false, "width": 1206, "height": 1576, "poster": ""}, {"id": "vid_1798084114003_cz0xx", "url": "p1_video_2.mp4", "name": "ScreenRecording_12-24-2026 11-45-37_1.mov", "duration": 13.401701, "rawDuration": 13.401701, "trimmed": false, "width": 1206, "height": 1176, "poster": ""}, {"id": "vid_1798084114040_zmfos", "url": "p1_video_3.mp4", "name": "ScreenRecording_12-24-2026 11-46-10_1.mov", "duration": 7.651667, "rawDuration": 7.651667, "trimmed": false, "width": 1206, "height": 896, "poster": ""}], "music": {"url": "p1_bgm.m4a", "name": "圣诞背景音乐"}, "voice": {"url": "p1_voice.m4a", "name": "7451639345225796361_纯人声.m4a"}, "card": {"enabled": true, "recipient": "亲爱的你", "title": "有一份圣诞礼物待拆封", "subtitle": "点击下方蜡封 · 开启你的专属 3D 圣诞树", "btnText": "拆开礼物"}};
         const MAX_VIDEOS = 3;
         const MAX_VIDEO_DURATION = 15;
         const videoRegistry = new Map(); // id -> { id, name, blob, url, duration, rawDuration, trimmed, poster, videoEl, texture, mesh, badge }
@@ -992,10 +992,20 @@
         bgmAudio.loop = true;
         bgmAudio.preload = 'auto';
         bgmAudio.volume = 0.7;
+        bgmAudio.setAttribute('playsinline', '');
+        bgmAudio.setAttribute('webkit-playsinline', '');
         let currentMusicUrl = null;
         let currentMusicName = '';
         let isMusicPlaying = false;
         let pendingAutoPlay = false;
+
+        // 微信内置浏览器自动播放兜底
+        document.addEventListener('WeixinJSBridgeReady', () => {
+            if (pendingAutoPlay && bgmAudio.src && bgmAudio.paused) {
+                bgmAudio.muted = false;
+                bgmAudio.play().catch(() => {});
+            }
+        }, false);
 
         // 暴露以便调试/验证
         window.__bgmAudio = bgmAudio;
@@ -1093,9 +1103,10 @@
         };
 
         // 如果因浏览器策略暂未自动播放，在用户下一次交互时自动恢复（同时唤醒移动端 3D 视频纹理）
-        document.addEventListener('pointerdown', () => {
+        const unlockAudioOnGesture = () => {
             if (pendingAutoPlay && bgmAudio.src && bgmAudio.paused) {
-                bgmAudio.play().catch(() => {});
+                bgmAudio.muted = false;
+                bgmAudio.play().then(() => { pendingAutoPlay = false; }).catch(() => {});
             }
             videoRegistry.forEach(rec => {
                 if (rec.videoEl && rec.videoEl.paused) {
@@ -1103,7 +1114,10 @@
                     rec.videoEl.play().catch(() => {});
                 }
             });
-        });
+        };
+        document.addEventListener('pointerdown', unlockAudioOnGesture);
+        document.addEventListener('touchend', unlockAudioOnGesture, { passive: true });
+        document.addEventListener('click', unlockAudioOnGesture);
 
         // ================= 绿色语音包音频控制（独立通道，不消减背景音乐） =================
         const voiceAudio = new Audio();
@@ -1297,8 +1311,19 @@
                 }, 820);
             }
             // 用户点击拆封的瞬间：合法触发背景音乐播放与视频纹理启动
-            if (bgmAudio && bgmAudio.src && bgmAudio.paused) {
-                bgmAudio.play().catch(() => {});
+            if (bgmAudio && bgmAudio.src) {
+                bgmAudio.muted = false;
+                if (bgmAudio.paused) {
+                    const p = bgmAudio.play();
+                    if (p && p.then) {
+                        p.then(() => { pendingAutoPlay = false; }).catch(() => {
+                            pendingAutoPlay = true;
+                            updatePlayBtnUI(false);
+                        });
+                    }
+                }
+            } else {
+                pendingAutoPlay = true;
             }
             videoRegistry.forEach(rec => {
                 if (rec.videoEl && rec.videoEl.paused) {
@@ -1320,6 +1345,18 @@
                 document.body.classList.add('delivery-mode');
                 if (EXPORTED_DATA.text) {
                     applyTextConfig(EXPORTED_DATA.text.fontKey, EXPORTED_DATA.text.line1, EXPORTED_DATA.text.line2, EXPORTED_DATA.text.size, EXPORTED_DATA.text.color);
+                }
+                // 关键修复：在 3D 场景初始化前就提前同步挂好背景音乐和语音地址，防止手机用户提前点「拆开礼物」时 bgmAudio.src 为空！
+                if (EXPORTED_DATA.music && EXPORTED_DATA.music.url) {
+                    currentMusicUrl = EXPORTED_DATA.music.url;
+                    currentMusicName = EXPORTED_DATA.music.name || '背景音乐';
+                    bgmAudio.src = currentMusicUrl;
+                    bgmAudio.load();
+                    pendingAutoPlay = true;
+                    updatePlayBtnUI(false);
+                }
+                if (EXPORTED_DATA.voice && EXPORTED_DATA.voice.url) {
+                    loadVoice(EXPORTED_DATA.voice.url, EXPORTED_DATA.voice.name || '语音祝福');
                 }
                 const cardCfg = EXPORTED_DATA.card || DEFAULT_CARD_CONFIG;
                 applyCardConfig(cardCfg);
@@ -1370,13 +1407,18 @@
 
                 const ms = await loadMusicFromDB();
                 if (ms && (ms.url || ms.data)) {
-                    await loadAndPlayMusic(ms.url || ms.data, ms.name, false);
-                    pendingAutoPlay = true;
+                    // 若已在 init 顶部提前同步挂载了同一个 url，不要重复调用 .load() 打断用户的播放手势！
+                    if (!(typeof ms.url === 'string' && currentMusicUrl === ms.url && bgmAudio.src)) {
+                        await loadAndPlayMusic(ms.url || ms.data, ms.name, false);
+                        pendingAutoPlay = true;
+                    }
                 }
 
                 const vc = await loadVoiceFromDB();
                 if (vc && (vc.url || vc.data)) {
-                    loadVoice(vc.url || vc.data, vc.name);
+                    if (!(typeof vc.url === 'string' && currentVoiceUrl === vc.url && voiceAudio.src)) {
+                        loadVoice(vc.url || vc.data, vc.name);
+                    }
                 } else {
                     updateVoiceBtnUI(false);
                 }
